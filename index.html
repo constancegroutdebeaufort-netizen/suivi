@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Neuf lunes</title>
+<meta name="claude:search" content="Application personnelle de suivi de grossesse : semaine d'aménorrhée du jour, terme, calendrier mensuel, rendez-vous médicaux et calendrier de suivi recommandé en France (consultations, échographies, vaccins, démarches). On y range aussi ses documents (CPAM, échographies, analyses) et on tient un journal de symptômes et de poids. Ressemble à une appli mobile de suivi de grossesse avec barre d'onglets en bas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf4ee,#1a1116);--card:light-dark(#ffffff,#261920);--ink:light-dark(#2a1420,#f6e9ef);--mute:light-dark(#7a6270,#b9a2ae);
+--berry:light-dark(#8a2a52,#5c1a37);--berry-ink:#fff4f8;--peach:light-dark(#f7dccb,#3a2430);--sun:#f2a33a;--line:light-dark(#ecdcd2,#3b2832);
+--ok:light-dark(#2f7d55,#7fd3a6);--warn:light-dark(#b2541b,#f4a26b);--plan:light-dark(#3459a8,#9db7f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{line-height:1.1;margin:0}
+h2{font-size:24px;font-weight:600;margin-bottom:12px}
+h3{font-size:17px;font-weight:600}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--berry);color:var(--berry-ink);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 0}
+.brand{font-weight:700;font-size:22px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.brand svg{width:26px;height:26px}
+.bar .sp{flex:1}
+.pill{border:1.5px solid color-mix(in srgb,var(--berry-ink) 45%,transparent);background:transparent;color:var(--berry-ink);border-radius:99px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px}
+.topnav{display:flex;gap:4px}
+.topnav a{color:var(--berry-ink);text-decoration:none;padding:10px 14px;border-radius:99px;opacity:.85}
+.topnav a[aria-current]{background:color-mix(in srgb,#fff 18%,transparent);opacity:1;font-weight:600}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+nav.bottom a{display:flex;flex-direction:column;align-items:center;text-decoration:none;font-size:13px;padding:6px 4px;border-radius:14px;color:var(--mute);max-width:140px;width:100%;justify-self:center}
+nav.bottom a svg{width:22px;height:22px}
+nav.bottom a[aria-current]{color:var(--ink);font-weight:600}nav.bottom a[aria-current] svg{color:var(--berry)}
+.topnav{display:none}
+.hero{background:var(--berry);color:var(--berry-ink);padding:8px 0 28px}
+.heroin{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:760px){.heroin{grid-template-columns:minmax(0,1fr)}}
+.ring{width:100%;max-width:380px;margin:0 auto;display:block}
+.ring{max-width:290px}#v-rendez-vous .sec>:last-child{order:-1}
+.big{font-size:52px;font-weight:700;line-height:1.05}
+.heroin p{margin:6px 0;opacity:.92}
+.strip{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr)) 44px;gap:4px;margin-top:18px;align-items:center}
+.strip button.d{background:transparent;border:0;color:var(--berry-ink);border-radius:16px;padding:6px 0;display:flex;flex-direction:column;align-items:center;min-height:64px}
+.strip button.d small{font-size:13px;opacity:.75}
+.strip button.d b{font-size:20px;font-weight:600}
+.strip button.d[aria-pressed=true]{background:var(--berry-ink);color:var(--berry)}
+.strip button.d.today b{text-decoration:underline;text-underline-offset:4px}
+.strip .nav{background:transparent;border:0;color:var(--berry-ink);font-size:22px;min-height:44px}
+.tri{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:14px 0 4px;background:color-mix(in srgb,#fff 20%,transparent)}
+.tri i{display:block;height:100%;background:var(--sun)}
+.trilab{display:flex;justify-content:space-between;font-size:13px;opacity:.85}
+main{padding:24px 0 32px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.card h3{margin-bottom:10px}
+.muted{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:99px;min-height:44px;padding:0 18px;background:var(--berry);color:var(--berry-ink);font-weight:600}
+.btn.alt{background:var(--peach);color:var(--ink)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{background:transparent;color:var(--warn);border:1.5px solid var(--warn)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+ul.list li:first-child{border-top:0}
+.date{flex:none;width:54px;text-align:center;background:var(--peach);border-radius:14px;padding:6px 0;line-height:1.1}
+.date b{display:block;font-size:20px}
+.date small{font-size:13px}
+.grow{flex:1}
+.tag{display:inline-block;font-size:13px;border-radius:99px;padding:2px 10px;background:var(--peach);white-space:nowrap}
+.st-fait{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.st-plan{background:color-mix(in srgb,var(--plan) 18%,transparent);color:var(--plan)}
+.st-prendre{background:var(--sun);color:#3a1d00}
+.st-depasse{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.st-avenir{background:var(--line);color:var(--mute)}
+.st-info{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:0 14px}
+.chip[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--berry-ink)}
+label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+dialog{border:0;border-radius:24px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(30 10 20/.45)}
+dialog form{padding:20px}
+dialog .act{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.tl{position:relative}
+.tl .ph{font-weight:600;margin:18px 0 6px;color:var(--berry)}
+:root[data-theme=dark] .tl .ph{color:#f0a9c6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tl .ph{color:#f0a9c6}}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.rec p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.rec .w{font-size:14px}
+.rec .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
+details.rec-d summary{cursor:pointer;list-style:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{text-align:center;font-size:13px;color:var(--mute);padding:4px 0}
+.cal button{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:66px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal button small{font-size:13px;color:var(--mute)}
+.cal button b{font-size:18px;font-weight:600}
+.cal button.out{opacity:.35}
+.cal button.today{border:2px solid var(--berry)}
+.cal button[aria-pressed=true]{background:var(--berry);color:var(--berry-ink)}
+.cal button[aria-pressed=true] small{color:var(--berry-ink)}
+.dots{display:flex;gap:3px;height:7px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--sun)}
+.dots i.r{background:var(--plan)}
+.drop{border:2px dashed var(--line);border-radius:22px;padding:22px;text-align:center;background:var(--card)}
+.drop.over{border-color:var(--berry)}
+.doc{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.doc:first-child{border-top:0}
+.thumb{flex:none;width:56px;height:56px;border-radius:12px;background:var(--peach);display:grid;place-items:center;overflow:hidden;font-size:13px;font-weight:700;color:var(--berry)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.note{background:var(--peach);border-radius:16px;padding:12px 14px;font-size:14px}
+.banner{background:var(--sun);color:#3a1d00;padding:8px 0;font-size:14px}
+.hide{display:none!important}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.kpi div{background:color-mix(in srgb,#fff 14%,transparent);border-radius:16px;padding:8px 14px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:13px;opacity:.85}
+.sec{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:50;font-size:15px}
+.links a{display:block;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
+.links a:first-child{border-top:0}
+.links a span{display:block;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.card,.btn{transition:transform .15s}.btn:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="60 22" transform="rotate(-90 16 16)"/><circle cx="20" cy="13" r="5.5" fill="#f2a33a"/></svg>Neuf lunes</div>
+  <nav class="topnav" aria-label="Sections">
+   <a href="#aujourdhui">Aujourd'hui</a><a href="#calendrier">Calendrier</a><a href="#rendez-vous">Rendez-vous</a><a href="#documents">Documents</a>
+  </nav>
+  <span class="sp"></span>
+  <button class="pill" id="btnSettings" type="button" aria-label="Réglages de la grossesse"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ma grossesse</button>
+ </div>
+</header>
+<div id="banner" class="banner hide"><div class="wrap" id="bannerTxt"></div></div>
+
+<!-- AUJOURD'HUI -->
+<section id="v-aujourdhui" data-view>
+ <div class="hero">
+  <div class="wrap">
+   <div class="heroin">
+    <svg class="ring" id="ring" viewBox="-30 -6 320 272" role="img" aria-label="Avancement de la grossesse"></svg>
+    <div>
+     <p id="hDate" style="margin:0;font-size:15px"></p>
+     <div class="big" id="hSA">–</div>
+     <p id="hSub"></p>
+     <div class="tri" id="hTri"></div>
+     <div class="trilab"><span>1er trimestre</span><span>2e</span><span>3e</span></div>
+     <div class="kpi" id="hKpi"></div>
+    </div>
+   </div>
+   <div class="strip" id="strip"></div>
+  </div>
+ </div>
+ <main class="wrap">
+  <div class="grid">
+   <div class="card"><h3>À prendre ou à vérifier</h3><div id="tTodo"></div></div>
+   <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Prochains rendez-vous</h3><button class="btn sm" type="button" data-addrdv>Ajouter</button></div><ul class="list" id="tNext" style="margin-top:8px"></ul></div>
+   <div class="card"><h3 id="jTitle">Journal du jour</h3>
+    <div class="chips" id="jSym"></div>
+    <div class="two"><div><label class="f" for="jPoids">Poids (kg)</label><input type="number" id="jPoids" step="0.1" inputmode="decimal"></div><div><label class="f" for="jHumeur">Humeur</label><select id="jHumeur"><option value="">–</option><option>Très bien</option><option>Bien</option><option>Moyen</option><option>Difficile</option></select></div></div>
+    <label class="f" for="jNote">Note</label><textarea id="jNote" placeholder="Ce que vous voulez garder de la journée"></textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" id="jPoidsTrend"></span><button class="btn" id="jSave" type="button">Enregistrer</button></div>
+   </div>
+   <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Derniers documents</h3><a class="btn sm alt" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">Tout voir</a></div><div id="tDocs" style="margin-top:8px"></div></div>
+  </div>
+ </main>
+</section>
+
+<!-- CALENDRIER -->
+<section id="v-calendrier" data-view class="hide">
+ <main class="wrap">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+   <h2 id="cMonth" style="margin:0"></h2>
+   <div class="row"><button class="btn ghost sm" id="cPrev" type="button" aria-label="Mois précédent">‹</button><button class="btn ghost sm" id="cToday" type="button">Aujourd'hui</button><button class="btn ghost sm" id="cNext" type="button" aria-label="Mois suivant">›</button></div>
+  </div>
+  <div class="sec">
+   <div><div class="cal" id="cal"></div><p class="muted" style="margin-top:8px">Sous chaque date : semaines d'aménorrhée + jours. Point bleu : rendez-vous. Point orange : ouverture d'une période recommandée.</p></div>
+   <div class="card" id="cDay"></div>
+  </div>
+ </main>
+</section>
+
+<!-- RENDEZ-VOUS -->
+<section id="v-rendez-vous" data-view class="hide">
+ <main class="wrap">
+  <div class="sec">
+   <div class="card">
+    <h2>Calendrier de suivi recommandé</h2>
+    <p class="muted" style="margin-top:0">Calculé à partir de votre date de début de grossesse. Repères officiels français, indicatifs : votre sage-femme ou votre médecin fixe le calendrier exact, et la CPAM vous envoie un calendrier personnalisé après la déclaration.</p>
+    <div class="chips" id="rFilter" style="margin:8px 0"></div>
+    <div class="tl" id="recList"></div>
+   </div>
+   <div>
+    <div class="card">
+     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Mes rendez-vous</h2><button class="btn" type="button" data-addrdv>Nouveau</button></div>
+     <h3 style="margin:14px 0 4px">À venir</h3><ul class="list" id="rUp"></ul>
+     <h3 style="margin:18px 0 4px">Passés</h3><ul class="list" id="rPast"></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+     <h3>Sources officielles</h3>
+     <div class="links">
+      <a href="https://www.ameli.fr/assure/sante/themes/grossesse">ameli.fr : grossesse<span>Examens, remboursements, calendrier CPAM</span></a>
+      <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F954">service-public.gouv.fr : examens médicaux de la grossesse<span>Consultations, échographies, entretien prénatal</span></a>
+      <a href="https://www.has-sante.fr/jcms/p_3590575/fr/grossesse-les-vaccins-recommandes">HAS : vaccins recommandés pendant la grossesse<span>Coqueluche, grippe, Covid-19, VRS</span></a>
+      <a href="https://www.1000-premiers-jours.fr/">1000 premiers jours<span>Information publique pour les futurs parents</span></a>
+     </div>
+    </div>
+   </div>
+  </div>
+ </main>
+</section>
+
+<!-- DOCUMENTS -->
+<section id="v-documents" data-view class="hide">
+ <main class="wrap">
+  <div class="sec">
+   <div>
+    <h2>Mes documents</h2>
+    <div class="chips" id="dFilter" style="margin-bottom:12px"></div>
+    <div class="card"><div id="dList"></div></div>
+   </div>
+   <div>
+    <div class="drop" id="drop">
+     <h3>Ajouter un document</h3>
+     <p class="muted">PDF ou photo : attestation CPAM, compte rendu d'échographie, résultats d'analyses, ordonnance…</p>
+     <input type="file" id="dFile" accept="application/pdf,image/png,image/jpeg,image/webp,image/gif" multiple class="hide">
+     <button class="btn" type="button" id="dPick">Choisir des fichiers</button>
+     <p class="muted" id="dPicked" style="margin-bottom:0"></p>
+     <div id="dMeta" class="hide" style="text-align:start">
+      <label class="f" for="dTitle">Titre</label><input type="text" id="dTitle">
+      <div class="two"><div><label class="f" for="dCat">Catégorie</label><select id="dCat"></select></div><div><label class="f" for="dDate">Date du document</label><input type="date" id="dDate"></div></div>
+      <label class="f" for="dRdv">Rattaché au rendez-vous</label><select id="dRdv"></select>
+      <label class="f" for="dNote">Note</label><input type="text" id="dNote">
+      <div class="act row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" type="button" id="dCancel">Annuler</button><button class="btn" type="button" id="dSave">Enregistrer</button></div>
+     </div>
+     <p class="muted" id="dState"></p>
+    </div>
+    <p class="note" id="dPriv" style="margin-top:12px">Les documents sont stockés dans l'espace privé de cette page. Ils restent visibles par vous seule tant que vous ne partagez pas la page avec quelqu'un en tant qu'éditeur.</p>
+   </div>
+  </div>
+ </main>
+</section>
+
+<nav class="bottom" aria-label="Sections">
+ <a href="#aujourdhui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Auj.</a>
+ <a href="#calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Mois</a>
+ <a href="#rendez-vous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>RDV</a>
+ <a href="#documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Docs</a>
+</nav>
+
+<dialog id="dlgRdv"><form id="fRdv" method="dialog">
+ <h2 id="rdvTitle">Nouveau rendez-vous</h2>
+ <label class="f" for="rRec">Type de rendez-vous</label><select id="rRec"></select>
+ <label class="f" for="rLabel">Intitulé</label><input type="text" id="rLabel" required>
+ <div class="two"><div><label class="f" for="rDate">Date</label><input type="date" id="rDate" required></div><div><label class="f" for="rTime">Heure</label><input type="time" id="rTime"></div></div>
+ <div class="two"><div><label class="f" for="rWho">Praticien</label><input type="text" id="rWho" placeholder="Sage-femme, gynécologue…"></div><div><label class="f" for="rWhere">Lieu</label><input type="text" id="rWhere"></div></div>
+ <label class="f" for="rNotes">Notes, questions à poser, résultats</label><textarea id="rNotes"></textarea>
+ <div class="act"><button class="btn danger hide" type="button" id="rDel">Supprimer</button><span style="flex:1"></span><button class="btn ghost" type="button" id="rCancel">Annuler</button><button class="btn" type="submit">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dlgSet"><form id="fSet" method="dialog">
+ <h2>Ma grossesse</h2>
+ <label class="f" for="sDdr">Date des dernières règles (ou date corrigée par l'échographie de datation)</label><input type="date" id="sDdr" required>
+ <label class="f" for="sConv">Calcul du terme</label>
+ <select id="sConv"><option value="41">41 SA, pratique française (dernières règles + 287 jours)</option><option value="40">40 SA, convention internationale (+ 280 jours)</option></select>
+ <div class="two"><div><label class="f" for="sRang">Cet enfant sera</label><select id="sRang"><option value="1">1er ou 2e enfant</option><option value="3">3e enfant ou plus</option></select></div><div><label class="f" for="sName">Surnom de bébé (facultatif)</label><input type="text" id="sName"></div></div>
+ <p class="muted" id="sPreview"></p>
+ <div id="sBackup" class="hide" style="border-top:1px solid var(--line);margin-top:14px;padding-top:10px">
+  <h3>Sauvegarde</h3>
+  <p class="muted" style="margin-top:4px">Vos données sont gardées uniquement sur ce téléphone. Exportez une sauvegarde de temps en temps (documents compris) et rangez-la dans Fichiers ou iCloud Drive.</p>
+  <div class="row"><button class="btn alt sm" type="button" id="bExport">Exporter une sauvegarde</button><button class="btn ghost sm" type="button" id="bImport">Restaurer une sauvegarde</button><input type="file" id="bFile" accept="application/json,.json" class="hide"></div>
+  <p class="muted" id="bState"></p>
+ </div>
+ <div class="act"><button class="btn ghost" type="button" id="sCancel">Annuler</button><button class="btn" type="submit">Enregistrer</button></div>
+</form></dialog>
+
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+{
+/* ---------- dates ---------- */
+const P=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const F=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const U=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+const diff=(a,b)=>Math.round((U(a)-U(b))/864e5);
+const fmt=(d,o)=>d.toLocaleDateString('fr-FR',o||{day:'numeric',month:'long',year:'numeric'});
+const fmtS=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const TODAY=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- état ---------- */
+const DEF={ddr:'',conv:41,rang:1,name:'',recDone:{}};
+let profile={...DEF}, rdvs=[], docs=[], journal={};
+let mode='init', db=null, assets=null, base=null, profileLoaded=false;
+let sel=TODAY(), calMonth=new Date(TODAY().getFullYear(),TODAY().getMonth(),1), calSel=TODAY(), recFilter='tout', docFilter='tout';
+
+const ddr=()=>profile.ddr?P(profile.ddr):TODAY();
+const termDays=()=>Number(profile.conv)===40?280:287;
+const terme=()=>add(ddr(),termDays());
+const saOf=d=>{const n=diff(d,ddr());return{n,w:Math.floor(n/7),j:((n%7)+7)%7}};
+const saTxt=d=>{const s=saOf(d);return s.n<0?'–':s.w+' SA'+(s.j?' + '+s.j+' j':'')};
+const dSA=w=>add(ddr(),Math.round(w*7));
+
+/* ---------- calendrier recommandé (repères France) ---------- */
+// from/to en SA (fin exclusive) ; post:true = en semaines après le terme prévu
+const REC=[
+ {id:'decl',c:'Consultation',t:"1er examen prénatal et déclaration de grossesse",f:6,to:14,d:"Avec un médecin ou une sage-femme, avant la fin du 3e mois. Le praticien transmet la déclaration à la CPAM et à la CAF, et prescrit le bilan sanguin et la 1re échographie."},
+ {id:'bio1',c:'Analyses',t:"Bilan sanguin du 1er trimestre",f:6,to:14,d:"Sur prescription : groupe sanguin, recherche d'agglutinines irrégulières, sérologies (toxoplasmose, rubéole, syphilis…) et autres examens selon le praticien. Si vous n'êtes pas immunisée contre la toxoplasmose, une sérologie est refaite chaque mois."},
+ {id:'mater',c:'Démarche',t:"Inscription à la maternité",f:6,to:14,d:"Selon les villes, les places partent tôt : à faire dès le 1er trimestre."},
+ {id:'echo1',c:'Échographie',t:"Échographie du 1er trimestre",f:11,to:14,d:"Entre 11 SA et 13 SA + 6 j : datation de la grossesse et mesure de la clarté nucale. Le dépistage combiné de la trisomie 21 (avec une prise de sang) vous est proposé."},
+ {id:'epp',c:'Préparation',t:"Entretien prénatal précoce",f:10,to:22,d:"Obligatoire depuis 2020, avec une sage-femme ou un médecin, une fois la déclaration faite. Point sur vos besoins, votre projet de naissance et l'organisation du suivi."},
+ {id:'grippe',c:'Vaccin',t:"Vaccins grippe et Covid-19 (pendant la saison)",f:4,to:41,season:true,d:"Recommandés à l'automne et en hiver quel que soit le terme. À évoquer à votre prochaine consultation si la campagne est en cours."},
+ {id:'c4',c:'Consultation',t:"Consultation prénatale du 4e mois",f:15,to:20,d:"Consultations mensuelles obligatoires à partir du 4e mois (7 au total avec la première). Les SA indiquées sont approximatives."},
+ {id:'dent',c:'Consultation',t:"Examen bucco-dentaire de prévention",f:15,to:41,postEnd:26,d:"Ouvert à partir du 4e mois et jusqu'à 6 mois après l'accouchement, pris en charge à 100 % sans avance de frais."},
+ {id:'c5',c:'Consultation',t:"Consultation prénatale du 5e mois",f:20,to:24},
+ {id:'echo2',c:'Échographie',t:"Échographie du 2e trimestre (morphologique)",f:20,to:25,d:"Vers 22 SA (entre 20 et 24 SA + 6 j) : étude de la morphologie et de la croissance."},
+ {id:'coq',c:'Vaccin',t:"Vaccin contre la coqueluche",f:20,to:37,d:"Recommandé à chaque grossesse, de préférence entre 20 et 36 SA, pour protéger le nourrisson."},
+ {id:'cent',c:'Info',t:"Prise en charge à 100 % par l'Assurance maladie",f:24,to:24.2,info:true,d:"À partir du 1er jour du 6e mois et jusqu'au 12e jour après l'accouchement, vos soins remboursables sont pris en charge à 100 % (tarif de base). La date exacte figure sur votre calendrier CPAM."},
+ {id:'c6',c:'Consultation',t:"Consultation prénatale du 6e mois",f:24,to:29},
+ {id:'hgpo',c:'Analyses',t:"Dépistage du diabète gestationnel (si prescrit)",f:24,to:29,d:"HGPO entre 24 et 28 SA, en cas de facteurs de risque, sur prescription."},
+ {id:'prep',c:'Préparation',t:"Préparation à la naissance et à la parentalité (7 séances)",f:24,to:39,d:"Séances avec une sage-femme, prises en charge par l'Assurance maladie. À réserver tôt."},
+ {id:'c7',c:'Consultation',t:"Consultation prénatale du 7e mois",f:29,to:33},
+ {id:'echo3',c:'Échographie',t:"Échographie du 3e trimestre",f:30,to:36,d:"Entre 30 et 35 SA + 6 j : croissance du bébé, position, placenta."},
+ {id:'vrs',c:'Vaccin',t:"Vaccin VRS / bronchiolite (selon la saison)",f:32,to:37,d:"Une dose entre 32 et 36 SA, uniquement pendant la campagne saisonnière (ouverte en septembre en 2025). Hors campagne, la protection passe par un traitement donné au nourrisson : à voir avec votre sage-femme."},
+ {id:'anest',c:'Consultation',t:"Consultation d'anesthésie",f:32,to:37,d:"Obligatoire avant un accouchement en maternité, en général au 8e mois."},
+ {id:'c8',c:'Consultation',t:"Consultation prénatale du 8e mois",f:33,to:37},
+ {id:'strep',c:'Analyses',t:"Prélèvement vaginal (streptocoque B)",f:34,to:38,d:"Fin de grossesse, sur prescription."},
+ {id:'conge',c:'Démarche',t:"Début du congé maternité (estimation)",info:true,conge:true,d:"6 semaines avant la date présumée d'accouchement pour un 1er ou 2e enfant, 8 semaines à partir du 3e. Une partie du congé prénatal peut être reportée après la naissance sur avis médical. À confirmer avec votre employeur et la CPAM."},
+ {id:'c9',c:'Consultation',t:"Consultation prénatale du 9e mois",f:37,to:41},
+ {id:'naiss',c:'Démarche',t:"Déclaration de naissance en mairie",post:true,f:0,to:1,d:"Dans les 5 jours qui suivent l'accouchement (souvent faite depuis la maternité)."},
+ {id:'epnp',c:'Après la naissance',t:"Entretien postnatal précoce",post:true,f:4,to:9,d:"Obligatoire, avec une sage-femme ou un médecin, entre la 4e et la 8e semaine après l'accouchement."},
+ {id:'expost',c:'Après la naissance',t:"Examen postnatal",post:true,f:0,to:9,d:"Dans les 8 semaines qui suivent l'accouchement."}
+];
+const CATS=['Consultation','Échographie','Analyses','Vaccin','Préparation','Démarche','Après la naissance'];
+const win=r=>{
+ if(r.conge){const s=add(terme(),-7*(Number(profile.rang)>=3?8:6));return{s,e:s}}
+ if(r.post){return{s:add(terme(),r.f*7),e:add(terme(),r.to*7-1)}}
+ const s=dSA(r.f);let e=add(dSA(r.to),-1);if(r.postEnd)e=add(terme(),r.postEnd*7);if(e<s)e=s;return{s,e}};
+const inSeason=d=>{const m=d.getMonth();return m>=9||m<=1};
+function status(r){
+ if(r.info)return['info','Repère'];
+ if(profile.recDone?.[r.id])return['fait','Fait'];
+ const L=rdvs.filter(x=>x.recId===r.id).sort((a,b)=>a.date<b.date?-1:1);
+ const t=TODAY();
+ if(L.some(x=>P(x.date)<t))return['fait','Fait'];
+ if(L.length)return['plan','Planifié le '+fmtS(P(L[0].date))];
+ const{s,e}=win(r);
+ if(r.season&&!inSeason(t))return['avenir','Hors saison'];
+ if(t>e)return['depasse','Période passée'];
+ if(diff(s,t)<=21)return['prendre','À prendre'];
+ return['avenir','À venir']}
+
+/* ---------- stockage ---------- */
+const LS='neuflunes-v1';
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){profile={...DEF,...o.profile};rdvs=o.rdvs||[];journal=o.journal||{}}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({profile,rdvs,journal}))}catch(e){}}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function saveProfile(){if(mode==='db')await db.doc(base+'/profile').set(JSON.parse(JSON.stringify(profile)));else lsSave()}
+async function putRdv(r){if(mode==='db'){const{id,...b}=r;await db.doc(base+'/profile').collection('rdv').doc(id).set(b)}else{const i=rdvs.findIndex(x=>x.id===r.id);i<0?rdvs.push(r):rdvs[i]=r;lsSave();renderAll()}}
+async function delRdv(id){if(mode==='db')await db.doc(base+'/profile').collection('rdv').doc(id).delete();else{rdvs=rdvs.filter(x=>x.id!==id);lsSave();renderAll()}}
+async function putJournal(date,o){if(mode==='db')await db.doc(base+'/profile').collection('journal').doc(date).set(o);else{journal[date]=o;lsSave();renderAll()}}
+async function putDoc(d){if(mode==='db'){const{id,...b}=d;await db.doc(base+'/profile').collection('docs').doc(id).set(b)}else{await IDB.put(d);docs=await IDB.all();renderAll()}}
+async function removeDoc(d){if(mode==='db'){if(d.assetId&&assets)await assets.delete(d.assetId);await db.doc(base+'/profile').collection('docs').doc(d.id).delete()}else{await IDB.del(d.id);docs=await IDB.all();renderAll()}}
+const IDB={h:null,
+ open(){return this.h||(this.h=new Promise((res,rej)=>{const r=indexedDB.open('neuflunes',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async tx(m,f){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('docs',m),q=f(t.objectStore('docs'));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error)})},
+ all(){return this.tx('readonly',o=>o.getAll())},put(x){return this.tx('readwrite',o=>o.put(x))},del(id){return this.tx('readwrite',o=>o.delete(id))}};
+let idbOk=false;const blobUrls=new Map();
+const blobUrl=d=>{if(!d.blob)return'';if(!blobUrls.has(d.id))blobUrls.set(d.id,URL.createObjectURL(d.blob));return blobUrls.get(d.id)};
+const canUpload=()=>mode==='db'?!!assets:idbOk;
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add('hide'),2600)}
+function banner(t){$('bannerTxt').textContent=t||'';$('banner').classList.toggle('hide',!t)}
+
+/* ---------- rendu : anneau ---------- */
+function ring(d){
+ const svg=$('ring'),cx=130,cy=130,r=96,tot=termDays(),n=Math.max(0,Math.min(tot,saOf(d).n));
+ const pt=(a,rr)=>[cx+rr*Math.sin(a),cy-rr*Math.cos(a)];
+ const arc=(a0,a1,rr)=>{const[x0,y0]=pt(a0,rr),[x1,y1]=pt(a1,rr);return`M${x0.toFixed(1)} ${y0.toFixed(1)}A${rr} ${rr} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`};
+ const A=days=>2*Math.PI*days/tot;
+ let s='';
+ const tris=[[0,105],[105,203],[203,tot]];
+ tris.forEach(([a,b],i)=>s+=`<path d="${arc(A(a)+.02,A(b)-.02,r)}" fill="none" stroke="rgba(255,244,248,${.16+i*.06})" stroke-width="18" stroke-linecap="round"/>`);
+ if(n>0)s+=`<path d="${arc(0,Math.max(A(n),.04),r)}" fill="none" stroke="#f2a33a" stroke-width="18" stroke-linecap="round"/>`;
+ for(let w=0;w<=Math.floor(tot/7);w++){const[x0,y0]=pt(A(w*7),r-14),[x1,y1]=pt(A(w*7),r-(w%4?18:22));s+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="rgba(255,244,248,.5)" stroke-width="1.5"/>`}
+ [[12,'Écho 1'],[22,'Écho 2'],[32,'Écho 3']].forEach(([w,l])=>{const[x,y]=pt(A(w*7),r),[tx,ty]=pt(A(w*7),r+24);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff4f8" stroke="#8a2a52" stroke-width="2"/><text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="middle" font-size="12" fill="#fff4f8" font-family="Outfit">${l}</text>`});
+ const[mx,my]=pt(A(n),r);s+=`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" fill="#fff4f8"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="#8a2a52"/>`;
+ // petit bébé stylisé au centre
+ const g=Math.min(1,.35+n/tot*.75);
+ s+=`<g transform="translate(130 122) scale(${g.toFixed(2)})"><circle r="44" fill="rgba(255,244,248,.1)"/><path d="M-6-26c16-6 32 6 30 22-1 12-10 18-16 26-6 8-20 10-28 2-6-6-4-14 2-18-12-2-16-18-6-26 4-4 12-6 18-6z" fill="#f7c6a8"/><circle cx="4" cy="-14" r="13" fill="#f7c6a8"/><circle cx="8" cy="-16" r="2" fill="#5c1a37"/></g>`;
+ const pct=Math.round(n/tot*100);
+ s+=`<text x="130" y="196" text-anchor="middle" font-size="15" fill="#fff4f8" font-family="Outfit">${pct} % du chemin</text>`;
+ svg.innerHTML=s}
+
+/* ---------- rendu : aujourd'hui ---------- */
+function renderToday(){
+ const t=TODAY(),d=sel,s=saOf(d),T=terme(),left=diff(T,t);
+ $('hDate').textContent=(diff(d,t)===0?"Aujourd'hui, ":'')+fmt(d,{weekday:'long',day:'numeric',month:'long'});
+ $('hSA').textContent=s.n<0?'Avant la grossesse':s.w+' SA'+(s.j?' + '+s.j+' j':'');
+ const tri=s.w<15?'1er trimestre':s.w<29?'2e trimestre':'3e trimestre';
+ $('hSub').textContent=s.n<0?'':`Jour ${s.n} depuis les dernières règles · ${tri}`+(profile.name?` · ${profile.name}`:'');
+ $('hTri').innerHTML=`<i style="width:${Math.max(0,Math.min(100,s.n/termDays()*100))}%"></i>`;
+ const nx=rdvs.filter(x=>P(x.date)>=t).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1)[0];
+ $('hKpi').innerHTML=`<div><b>${esc(fmt(T,{day:'numeric',month:'short',year:'numeric'}))}</b><span>terme prévu (${profile.conv} SA)</span></div><div><b>${left>=0?left+' j':'–'}</b><span>avant le terme</span></div>`+(nx?`<div><b>${esc(fmtS(P(nx.date)))}</b><span>prochain RDV</span></div>`:'');
+ ring(d);
+ // bande des 7 jours
+ const mon=add(d,-((d.getDay()+6)%7));let h=`<button class="nav" type="button" id="sPrev" aria-label="Semaine précédente">‹</button>`;
+ for(let i=0;i<7;i++){const x=add(mon,i),q=saOf(x);h+=`<button class="d${diff(x,t)===0?' today':''}" type="button" data-day="${F(x)}" aria-pressed="${diff(x,d)===0}"><small>${x.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</small><b>${x.getDate()}</b><small>${q.n>=0?q.w+'+'+q.j:''}</small></button>`}
+ h+=`<button class="nav" type="button" id="sNext" aria-label="Semaine suivante">›</button>`;
+ $('strip').innerHTML=h;
+ // à prendre
+ const todo=REC.filter(r=>{const k=status(r)[0];return k==='prendre'||k==='depasse'}).sort((a,b)=>win(a).s-win(b).s);
+ $('tTodo').innerHTML=todo.length?`<ul class="list">${todo.slice(0,6).map(r=>{const[k,l]=status(r),w=win(r);return`<li><div class="grow"><b>${esc(r.t)}</b><div class="muted">${esc(fmtS(w.s))} → ${esc(fmtS(w.e))}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="tag st-${k}">${l}</span><button class="btn sm alt" type="button" data-plan="${r.id}">Planifier</button></div></li>`}).join('')}</ul>`+(todo.length>6?`<p class="muted"><a href="#rendez-vous">Voir les ${todo.length} éléments</a></p>`:''):`<p class="muted">Rien d'urgent : tout ce qui est ouvert est planifié ou fait.</p>`;
+ // prochains rdv
+ const up=rdvs.filter(x=>P(x.date)>=t).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1).slice(0,4);
+ $('tNext').innerHTML=up.length?up.map(rdvLi).join(''):`<li class="muted">Aucun rendez-vous à venir.</li>`;
+ // journal
+ const jd=F(d),j=journal[jd]||{};
+ $('jTitle').textContent='Journal du '+fmt(d,{day:'numeric',month:'long'});
+ if(!renderToday.jFor||renderToday.jFor!==jd||!document.activeElement?.closest?.('#v-aujourdhui .card')){
+  renderToday.jFor=jd;jSym=new Set(j.sym||[]);
+  $('jPoids').value=j.poids??'';$('jHumeur').value=j.humeur||'';$('jNote').value=j.note||''}
+ $('jSym').innerHTML=SYM.map(x=>`<button class="chip" type="button" data-sym="${esc(x)}" aria-pressed="${jSym.has(x)}">${esc(x)}</button>`).join('');
+ const ws=Object.entries(journal).filter(([k,v])=>v.poids).sort();
+ $('jPoidsTrend').textContent=ws.length>=2?`Poids : ${ws[0][1].poids} kg le ${fmtS(P(ws[0][0]))} → ${ws.at(-1)[1].poids} kg le ${fmtS(P(ws.at(-1)[0]))}`:ws.length?`Dernier poids : ${ws[0][1].poids} kg`:'';
+ // docs
+ const ld=[...docs].sort((a,b)=>(b.added||'')<(a.added||'')?-1:1).slice(0,3);
+ $('tDocs').innerHTML=!canUpload()&&!docs.length?`<p class="muted">Le classement des documents n'est pas disponible sur cet appareil.</p>`:ld.length?ld.map(docRow).join(''):`<p class="muted">Aucun document pour l'instant.</p>`}
+const SYM=['Nausées','Fatigue','Seins sensibles','Maux de tête','Crampes','Ballonnements','Constipation','Envies','Insomnie','Vertiges','Mal de dos','Humeur changeante','Pertes','Saignements'];
+let jSym=new Set();
+function rdvLi(x){const d=P(x.date),r=REC.find(z=>z.id===x.recId);return`<li><div class="date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('fr-FR',{month:'short'})}</small></div><div class="grow"><b>${esc(x.label)}</b><div class="muted">${[x.time,x.who,x.where].filter(Boolean).map(esc).join(' · ')}${x.time||x.who||x.where?' · ':''}${esc(saTxt(d))}</div>${x.notes?`<div class="muted" style="white-space:pre-wrap">${esc(x.notes)}</div>`:''}</div><button class="btn sm ghost" type="button" data-edit="${esc(x.id)}">Modifier</button></li>`}
+
+/* ---------- rendu : calendrier ---------- */
+function renderCal(){
+ const m=calMonth,t=TODAY();
+ $('cMonth').textContent=m.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+ const start=add(m,-((m.getDay()+6)%7));
+ const opens={};REC.forEach(r=>{const k=F(win(r).s);(opens[k]=opens[k]||[]).push(r)});
+ let h=['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');
+ for(let i=0;i<42;i++){const d=add(start,i),k=F(d),q=saOf(d),nr=rdvs.filter(x=>x.date===k).length,no=(opens[k]||[]).length;
+  if(i===35&&d.getMonth()!==m.getMonth())break;
+  h+=`<button type="button" data-cal="${k}" class="${d.getMonth()!==m.getMonth()?'out ':''}${diff(d,t)===0?'today':''}" aria-pressed="${diff(d,calSel)===0}"><b>${d.getDate()}</b><small>${q.n>=0&&q.n<=termDays()+60?q.w+'+'+q.j:''}</small><span class="dots">${'<i class="r"></i>'.repeat(Math.min(nr,3))}${'<i></i>'.repeat(Math.min(no,2))}</span></button>`}
+ $('cal').innerHTML=h;
+ const k=F(calSel),list=rdvs.filter(x=>x.date===k),op=opens[k]||[],j=journal[k];
+ const open=REC.filter(r=>{const w=win(r);return!r.info&&calSel>=w.s&&calSel<=w.e});
+ $('cDay').innerHTML=`<h3>${esc(fmt(calSel,{weekday:'long',day:'numeric',month:'long'}))}</h3><p class="muted" style="margin-top:-4px">${esc(saTxt(calSel))}</p>
+ <ul class="list">${list.length?list.map(rdvLi).join(''):'<li class="muted">Pas de rendez-vous ce jour.</li>'}</ul>
+ <button class="btn" type="button" data-addrdv="${k}" style="margin:8px 0 14px">Ajouter un rendez-vous ce jour</button>
+ ${op.length?`<h3>Ce jour s'ouvre</h3><ul class="list">${op.map(r=>`<li><span class="grow">${esc(r.t)}</span></li>`).join('')}</ul>`:''}
+ ${open.length?`<h3 style="margin-top:12px">Périodes en cours</h3><ul class="list">${open.map(r=>{const[s,l]=status(r);return`<li><span class="grow">${esc(r.t)}</span><span class="tag st-${s}">${l}</span></li>`}).join('')}</ul>`:''}
+ ${j?`<h3 style="margin-top:12px">Journal</h3><p class="muted">${[j.poids?j.poids+' kg':'',j.humeur,(j.sym||[]).join(', '),j.note].filter(Boolean).map(esc).join(' · ')}</p>`:''}`}
+
+/* ---------- rendu : rendez-vous ---------- */
+function renderRdv(){
+ const F_=['tout','à prendre','planifié','fait'];
+ $('rFilter').innerHTML=F_.map(x=>`<button class="chip" type="button" data-rf="${x}" aria-pressed="${recFilter===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
+ const phases=[['1er trimestre',0,15],['2e trimestre',15,29],['3e trimestre',29,99],['Après la naissance',-1,-1]];
+ const keep=r=>{const k=status(r)[0];return recFilter==='tout'||(recFilter==='à prendre'&&(k==='prendre'||k==='depasse'))||(recFilter==='planifié'&&k==='plan')||(recFilter==='fait'&&k==='fait')};
+ $('recList').innerHTML=phases.map(([n,a,b])=>{
+  const L=REC.filter(r=>(a<0?r.post:!r.post&&(r.conge?(termDays()/7-6)>=a&&(termDays()/7-6)<b:r.f>=a&&r.f<b))&&keep(r)).sort((x,y)=>win(x).s-win(y).s);
+  if(!L.length)return'';
+  return`<div class="ph">${n}</div>`+L.map(r=>{const[k,l]=status(r),w=win(r);
+   const when=r.info?esc(fmt(w.s)):r.post?`${esc(fmtS(w.s))} → ${esc(fmtS(w.e))} (selon la date réelle d'accouchement)`:`${esc(fmtS(w.s))} → ${esc(fmt(w.e,{day:'numeric',month:'short',year:'numeric'}))} · ${r.f} à ${r.to-1} SA${r.to%1?'':' + 6 j'}`;
+   return`<div class="rec"><div><b>${esc(r.t)}</b> <span class="tag st-${k}">${l}</span><div class="w">${when}</div>${r.d?`<p>${esc(r.d)}</p>`:''}</div><div class="a">${r.info?'':`<button class="btn sm alt" type="button" data-plan="${r.id}">Planifier</button><button class="btn sm ghost" type="button" data-done="${r.id}" aria-pressed="${!!profile.recDone?.[r.id]}">${profile.recDone?.[r.id]?'Annuler':'Fait'}</button>`}</div></div>`}).join('')}).join('')||`<p class="muted">Rien dans ce filtre.</p>`;
+ const t=TODAY(),srt=(a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1;
+ const up=rdvs.filter(x=>P(x.date)>=t).sort(srt),past=rdvs.filter(x=>P(x.date)<t).sort(srt).reverse();
+ $('rUp').innerHTML=up.length?up.map(rdvLi).join(''):'<li class="muted">Aucun rendez-vous à venir.</li>';
+ $('rPast').innerHTML=past.length?past.map(rdvLi).join(''):'<li class="muted">Aucun rendez-vous passé.</li>'}
+
+/* ---------- rendu : documents ---------- */
+const DCATS=['CPAM / Assurance maladie','CAF','Échographie','Analyses','Ordonnance','Compte rendu','Mutuelle','Maternité','Employeur','Autre'];
+function docRow(d){
+ const url=d.assetId?'/_blob/'+encodeURIComponent(d.assetId):blobUrl(d);
+ const img=/^image\//.test(d.type||'');
+ const rv=rdvs.find(x=>x.id===d.rdvId);
+ return`<div class="doc"><div class="thumb">${img&&url?`<img src="${esc(url)}" alt="">`:'PDF'}</div><div class="grow"><b>${esc(d.title||d.name)}</b><div class="muted">${esc(d.cat||'Autre')}${d.date?' · '+esc(fmt(P(d.date),{day:'numeric',month:'short',year:'numeric'})):''}${rv?' · '+esc(rv.label):''}${d.note?' · '+esc(d.note):''}</div></div><div class="row" style="gap:6px">${url?`<a class="btn sm alt" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir</a>`:''}<button class="btn sm ghost" type="button" data-deldoc="${esc(d.id)}">${delArm===d.id?'Confirmer':'Supprimer'}</button></div></div>`}
+let delArm=null;
+function renderDocs(){
+ const cats=['tout',...DCATS.filter(c=>docs.some(d=>d.cat===c))];
+ $('dFilter').innerHTML=cats.map(c=>`<button class="chip" type="button" data-df="${esc(c)}" aria-pressed="${docFilter===c}">${c==='tout'?'Tous ('+docs.length+')':esc(c)+' ('+docs.filter(d=>d.cat===c).length+')'}</button>`).join('');
+ const L=docs.filter(d=>docFilter==='tout'||d.cat===docFilter).sort((a,b)=>((b.date||b.added||'')<(a.date||a.added||'')?-1:1));
+ $('dList').innerHTML=!canUpload()&&!docs.length?`<p class="muted">Le stockage des documents n'est pas disponible sur cet appareil.</p>`:L.length?L.map(docRow).join(''):`<p class="muted">Aucun document. Déposez votre première attestation ou votre compte rendu d'échographie.</p>`;
+ if(!$('dCat').options.length)$('dCat').innerHTML=DCATS.map(c=>`<option>${esc(c)}</option>`).join('');
+ const cur=$('dRdv').value;
+ $('dRdv').innerHTML='<option value="">Aucun</option>'+[...rdvs].sort((a,b)=>a.date<b.date?1:-1).map(x=>`<option value="${esc(x.id)}">${esc(fmtS(P(x.date)))} · ${esc(x.label)}</option>`).join('');
+ $('dRdv').value=cur;
+ $('drop').classList.toggle('hide',false);$('dPick').disabled=!canUpload()}
+
+/* ---------- routage ---------- */
+const VIEWS=['aujourdhui','calendrier','rendez-vous','documents'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'aujourdhui';
+ document.querySelectorAll('[data-view]').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+v));
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+function renderAll(){renderToday();renderCal();renderRdv();renderDocs()}
+
+/* ---------- dialogue RDV ---------- */
+let editId=null;
+function openRdv(opt={}){
+ const x=opt.id?rdvs.find(r=>r.id===opt.id):null;editId=x?x.id:null;
+ $('rdvTitle').textContent=x?'Modifier le rendez-vous':'Nouveau rendez-vous';
+ $('rRec').innerHTML='<option value="">Autre rendez-vous</option>'+CATS.map(c=>`<optgroup label="${c}">${REC.filter(r=>r.c===c&&!r.info).map(r=>`<option value="${r.id}">${esc(r.t)}</option>`).join('')}</optgroup>`).join('');
+ const rec=REC.find(r=>r.id===(x?.recId||opt.rec));
+ $('rRec').value=rec?rec.id:'';
+ $('rLabel').value=x?.label||rec?.t||'';
+ let dd=x?.date||opt.date;if(!dd&&rec){const w=win(rec),t=TODAY();dd=F(w.s>t?w.s:t)}
+ $('rDate').value=dd||F(TODAY());$('rTime').value=x?.time||'';$('rWho').value=x?.who||'';$('rWhere').value=x?.where||'';$('rNotes').value=x?.notes||'';
+ $('rDel').classList.toggle('hide',!x);$('rDel').textContent='Supprimer';
+ $('dlgRdv').showModal()}
+$('rRec').addEventListener('change',()=>{const r=REC.find(z=>z.id===$('rRec').value);if(r&&(!$('rLabel').value||REC.some(z=>z.t===$('rLabel').value)))$('rLabel').value=r.t});
+$('fRdv').addEventListener('submit',async e=>{e.preventDefault();
+ const r={id:editId||newId(),recId:$('rRec').value||null,label:$('rLabel').value.trim()||'Rendez-vous',date:$('rDate').value,time:$('rTime').value,who:$('rWho').value.trim(),where:$('rWhere').value.trim(),notes:$('rNotes').value.trim()};
+ if(!r.date)return;$('dlgRdv').close();
+ try{await putRdv(r);toast('Rendez-vous enregistré')}catch(err){toast("Échec de l'enregistrement : "+(err?.message||err))}});
+$('rCancel').addEventListener('click',()=>$('dlgRdv').close());
+$('rDel').addEventListener('click',async()=>{if($('rDel').textContent!=='Confirmer la suppression'){$('rDel').textContent='Confirmer la suppression';return}
+ $('dlgRdv').close();try{await delRdv(editId);toast('Rendez-vous supprimé')}catch(err){toast('Échec : '+(err?.message||err))}});
+
+/* ---------- dialogue réglages ---------- */
+function prevSet(){const v=$('sDdr').value;if(!v)return;const d=P(v),T=add(d,Number($('sConv').value)===40?280:287);$('sPreview').textContent=`Terme prévu : ${fmt(T)} · aujourd'hui : ${(()=>{const n=diff(TODAY(),d);return Math.floor(n/7)+' SA + '+(n%7)+' j'})()}`}
+$('btnSettings').addEventListener('click',()=>{$('sDdr').value=profile.ddr;$('sConv').value=String(profile.conv);$('sRang').value=String(Number(profile.rang)>=3?3:1);$('sName').value=profile.name||'';prevSet();$('dlgSet').showModal()});
+['sDdr','sConv'].forEach(i=>$(i).addEventListener('input',prevSet));
+$('sCancel').addEventListener('click',()=>$('dlgSet').close());
+$('fSet').addEventListener('submit',async e=>{e.preventDefault();if(!$('sDdr').value)return;
+ profile={...profile,ddr:$('sDdr').value,conv:Number($('sConv').value),rang:Number($('sRang').value),name:$('sName').value.trim()};$('dlgSet').close();renderAll();
+ try{await saveProfile();toast('Réglages enregistrés')}catch(err){toast('Échec : '+(err?.message||err))}});
+
+/* ---------- documents : dépôt ---------- */
+let picked=[];
+$('dPick').addEventListener('click',()=>$('dFile').click());
+function pick(files){picked=[...files].filter(f=>/^(application\/pdf|image\/(png|jpeg|webp|gif))$/.test(f.type));
+ if(!picked.length){$('dPicked').textContent='Formats acceptés : PDF, JPEG, PNG, WebP.';return}
+ $('dPicked').textContent=picked.map(f=>f.name).join(', ');
+ $('dTitle').value=picked.length===1?picked[0].name.replace(/\.[^.]+$/,''):'';$('dTitle').placeholder=picked.length>1?'Laisser vide pour garder le nom de chaque fichier':'';
+ const n=picked[0].name.toLowerCase();$('dCat').value=/echo|écho/.test(n)?'Échographie':/cpam|ameli|assurance/.test(n)?'CPAM / Assurance maladie':/caf/.test(n)?'CAF':/ordo/.test(n)?'Ordonnance':/analys|labo|biolog|resultat|résultat/.test(n)?'Analyses':$('dCat').value||DCATS[0];
+ $('dDate').value=F(TODAY());$('dMeta').classList.remove('hide')}
+$('dFile').addEventListener('change',e=>pick(e.target.files));
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(canUpload())pick(e.dataTransfer.files)});
+function resetPick(){picked=[];$('dFile').value='';$('dPicked').textContent='';$('dMeta').classList.add('hide');$('dNote').value='';$('dTitle').value=''}
+$('dCancel').addEventListener('click',resetPick);
+$('dSave').addEventListener('click',async()=>{if(!picked.length||!canUpload())return;
+ const meta={cat:$('dCat').value,date:$('dDate').value,rdvId:$('dRdv').value||null,note:$('dNote').value.trim()},title=$('dTitle').value.trim();
+ $('dSave').disabled=true;let ok=0;
+ for(const[i,f]of picked.entries()){$('dState').textContent=`Envoi ${i+1}/${picked.length} : ${f.name}`;
+  try{const a=mode==='db'?await assets.upload(f):{id:null,contentType:f.type,sizeBytes:f.size};await putDoc({id:newId(),...(mode==='db'?{assetId:a.id}:{blob:f}),name:f.name,type:a.contentType||f.type,size:a.sizeBytes||f.size,title:picked.length===1&&title?title:f.name.replace(/\.[^.]+$/,''),...meta,added:new Date().toISOString()});ok++}
+  catch(err){$('dState').textContent=`${f.name} : ${err?.message||err}`}}
+ $('dSave').disabled=false;if(ok){$('dState').textContent=`${ok} document${ok>1?'s':''} enregistré${ok>1?'s':''}.`;resetPick()}});
+
+/* ---------- clics délégués ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button,a');if(!b)return;const ds=b.dataset;
+ if('addrdv' in ds)openRdv({date:ds.addrdv||(location.hash==='#aujourdhui'||!location.hash?F(sel):undefined)});
+ else if(ds.plan)openRdv({rec:ds.plan});
+ else if(ds.edit)openRdv({id:ds.edit});
+ else if(ds.day){sel=P(ds.day);renderToday()}
+ else if(b.id==='sPrev'){sel=add(sel,-7);renderToday()}
+ else if(b.id==='sNext'){sel=add(sel,7);renderToday()}
+ else if(ds.sym){jSym.has(ds.sym)?jSym.delete(ds.sym):jSym.add(ds.sym);b.setAttribute('aria-pressed',jSym.has(ds.sym))}
+ else if(ds.cal){calSel=P(ds.cal);if(calSel.getMonth()!==calMonth.getMonth())calMonth=new Date(calSel.getFullYear(),calSel.getMonth(),1);renderCal()}
+ else if(ds.rf){recFilter=ds.rf;renderRdv()}
+ else if(ds.df){docFilter=ds.df;renderDocs()}
+ else if(ds.done){profile={...profile,recDone:{...profile.recDone}};if(profile.recDone[ds.done])delete profile.recDone[ds.done];else profile.recDone[ds.done]=F(TODAY());renderAll();try{await saveProfile()}catch(err){toast('Échec : '+(err?.message||err))}}
+ else if(ds.deldoc){if(delArm!==ds.deldoc){delArm=ds.deldoc;renderDocs();renderToday();return}
+  const d=docs.find(x=>x.id===ds.deldoc);delArm=null;
+  try{if(d)await removeDoc(d);toast('Document supprimé')}catch(err){toast('Échec : '+(err?.message||err))}}
+});
+$('cPrev').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderCal()});
+$('cNext').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderCal()});
+$('cToday').addEventListener('click',()=>{calSel=TODAY();calMonth=new Date(calSel.getFullYear(),calSel.getMonth(),1);renderCal()});
+$('jSave').addEventListener('click',async()=>{const k=F(sel),o={sym:[...jSym],poids:$('jPoids').value?Number($('jPoids').value):null,humeur:$('jHumeur').value,note:$('jNote').value.trim()};
+ try{await putJournal(k,o);toast('Journal enregistré');if(o.sym.includes('Saignements'))toast('Saignements : appelez votre sage-femme ou la maternité. Urgence : 15 ou 112.')}catch(err){toast('Échec : '+(err?.message||err))}});
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#rUp',[...rdvs].sort((a,b)=>a.date<b.date?-1:1).map(x=>({Date:x.date,Heure:x.time||'',Rendez_vous:x.label,Praticien:x.who||'',Lieu:x.where||'',Notes:x.notes||''}))));
+
+/* ---------- démarrage ---------- */
+route();lsLoad();renderAll();
+const firstRun=()=>{if(!profile.ddr&&!$('dlgSet').open){$('btnSettings').click();$('sPreview').textContent='Bienvenue : indiquez la date de vos dernières règles (ou celle retenue par votre échographie) pour démarrer.'}};
+async function goLocal(msg){mode='local';banner(msg);$('dPriv').textContent="Les documents restent sur ce téléphone : rien n'est envoyé sur internet. Pensez à exporter une sauvegarde depuis « Ma grossesse ».";try{docs=await IDB.all();idbOk=true}catch(e){idbOk=false}$('sBackup').classList.remove('hide');renderAll();firstRun()}
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+$('bExport').addEventListener('click',async()=>{$('bState').textContent='Préparation…';
+ const out={app:'neuflunes',v:1,date:new Date().toISOString(),profile,rdvs,journal,docs:[]};
+ for(const d of docs){const{blob,...m}=d;out.docs.push({...m,data:blob?await b64(blob):null})}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='neuf-lunes-sauvegarde-'+F(TODAY())+'.json';document.body.append(a);a.click();a.remove();
+ $('bState').textContent=`Sauvegarde créée : ${rdvs.length} rendez-vous, ${Object.keys(journal).length} jours de journal, ${docs.length} documents.`});
+$('bImport').addEventListener('click',()=>$('bFile').click());
+$('bFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());if(o.app!=='neuflunes')throw new Error("ce fichier n'est pas une sauvegarde Neuf lunes");
+  profile={...DEF,...o.profile};rdvs=o.rdvs||[];journal=o.journal||{};lsSave();
+  for(const d of o.docs||[]){const{data,...m}=d;let blob=null;if(data){const[h,b]=data.split(',');const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=new Blob([u],{type:h.slice(5).split(';')[0]})}await IDB.put({...m,blob})}
+  docs=await IDB.all();renderAll();$('bState').textContent='Sauvegarde restaurée.';$('dlgSet').close();$('btnSettings').click()}
+ catch(err){$('bState').textContent='Échec : '+(err?.message||err)}e.target.value=''});
+(async()=>{
+ const timer=setTimeout(()=>{if(mode==='init')banner('Connexion au stockage en ligne… vos données apparaîtront dès qu\'elle répond.')},10000);
+ try{
+  const[d,u,a]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user'),window.claude?.use?.('assets')]);
+  const uid=u?await u.id():null;
+  if(!d||!uid){clearTimeout(timer);await goLocal(window.claude?"Mode local : vos données sont gardées dans ce navigateur uniquement.":"");return}
+  db=d;assets=a||null;base='data/users/'+uid;mode='db';
+  profile={...DEF};rdvs=[];journal={};
+  const pr=db.doc(base+'/profile');
+  pr.onSnapshot(s=>{clearTimeout(timer);banner('');if(s.exists){profile={...DEF,...s.data()}}profileLoaded=!s.metadata.fromCache;renderAll();if(profileLoaded)firstRun()},err=>{clearTimeout(timer);banner('Stockage indisponible : '+err.message)});
+  pr.collection('rdv').onSnapshot(s=>{rdvs=s.docs.map(x=>({id:x.id,...x.data()}));renderAll()},()=>{});
+  pr.collection('journal').onSnapshot(s=>{journal={};s.docs.forEach(x=>journal[x.id]={...x.data()});renderAll()},()=>{});
+  pr.collection('docs').onSnapshot(s=>{docs=s.docs.map(x=>({id:x.id,...x.data()}));renderAll()},()=>{});
+  renderAll();
+ }catch(err){clearTimeout(timer);await goLocal('Mode local : '+(err?.message||err))}
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
